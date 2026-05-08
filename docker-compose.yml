@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: zhiwo-postgres
+    environment:
+      POSTGRES_DB: zhiwo
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - zhiwo-postgres-data:/var/lib/postgresql/data
+
+volumes:
+  zhiwo-postgres-data:

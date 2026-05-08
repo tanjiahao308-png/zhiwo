@@ -1,0 +1,15 @@
+{
+  "extends": "@react-native/typescript-config/tsconfig.json",
+  "compilerOptions": {
+    "strict": true,
+    "baseUrl": ".",
+    "paths": {
+      "@zhiwo/shared": ["../../packages/shared/src"],
+      "@zhiwo/shared/*": ["../../packages/shared/src/*"],
+      "@/*": ["src/*"]
+    },
+    "noImplicitOverride": true,
+    "noUncheckedIndexedAccess": true
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx", "__tests__/**/*.ts", "__tests__/**/*.tsx", "index.js"]
+}

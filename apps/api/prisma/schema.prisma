@@ -1,0 +1,118 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  userId             String            @id @default(uuid())
+  nickname           String            @unique
+  userTag            String            @default("OTHER")
+  defaultRemindTime  String            @default("08:00")
+  timezone           String            @default("Asia/Shanghai")
+  passwordHash       String?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+  scheduleTasks      ScheduleTask[]
+  scheduleFrames     ScheduleFrame[]
+  habitProfile       UserHabitProfile?
+  syncBindings       SyncBinding[]
+  syncOutbox         SyncOutbox[]
+}
+
+model ScheduleTask {
+  taskId        String    @id @default(uuid())
+  userId        String
+  taskName      String
+  startTime     DateTime?
+  endTime       DateTime?
+  taskType      String
+  repeatRule    String?
+  priority      String    @default("MEDIUM")
+  remark        String?
+  isCompleted   Boolean   @default(false)
+  isOverdue     Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  completedAt   DateTime?
+  user          User      @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([userId, isCompleted])
+  @@index([userId, endTime])
+}
+
+model ScheduleFrame {
+  frameId       String    @id @default(uuid())
+  userId        String
+  frameType     String
+  startTime     DateTime
+  endTime       DateTime
+  frameName     String
+  milestoneList Json
+  createdAt     DateTime  @default(now())
+  user          User      @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model UserHabitProfile {
+  habitId              String   @id @default(uuid())
+  userId               String   @unique
+  correctionCount      Int      @default(0)
+  typeCorrectionStats  Json     @default("{}")
+  reminderPreference   Json     @default("{}")
+  planningPreference   Json     @default("{}")
+  optimizedPromptHint  String?
+  updatedAt            DateTime @updatedAt
+  user                 User     @relation(fields: [userId], references: [userId], onDelete: Cascade)
+}
+
+model SyncBinding {
+  bindingId            String       @id @default(uuid())
+  userId               String
+  provider             String
+  providerAccountId    String?
+  encryptedAccessToken String?
+  encryptedRefreshToken String?
+  expiresAt            DateTime?
+  status               String       @default("DISCONNECTED")
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+  user                 User         @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  cursors              SyncCursor[]
+
+  @@unique([userId, provider])
+  @@index([userId])
+}
+
+model SyncCursor {
+  cursorId      String      @id @default(uuid())
+  bindingId     String
+  resource      String
+  cursorValue   String?
+  updatedAt     DateTime    @updatedAt
+  binding       SyncBinding @relation(fields: [bindingId], references: [bindingId], onDelete: Cascade)
+
+  @@unique([bindingId, resource])
+}
+
+model SyncOutbox {
+  outboxId      String   @id @default(uuid())
+  userId        String
+  entityType    String
+  entityId      String
+  operation     String
+  payload       Json
+  status        String   @default("PENDING")
+  retryCount    Int      @default(0)
+  lastError     String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  user          User     @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@index([userId, status])
+}
